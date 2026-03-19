@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketSutra — NSE/BSE Analytics Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Chart.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<!-- External CSS -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══ TOP BAR ═══ -->
+<div class="topbar">
+  <div class="logo-block">
+    <div class="logo-mark"></div>
+    <div>
+      <div class="logo-text">MarketSutra</div>
+      <span class="logo-sub">NSE · BSE Terminal</span>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchNav(this)">Dashboard</button>
+    <button class="nav-tab" onclick="switchNav(this)">F&amp;O Chain</button>
+    <button class="nav-tab" onclick="switchNav(this)">Screener</button>
+    <button class="nav-tab" onclick="switchNav(this)">IPO</button>
+    <button class="nav-tab" onclick="switchNav(this)">Portfolio</button>
+    <button class="nav-tab" onclick="switchNav(this)">Reports</button>
+  </div>
+  <div class="topbar-right">
+    <div class="live-ind"><div class="live-dot"></div>Live</div>
+    <div class="topbar-clock" id="topClock">—</div>
+    <div class="mkt-status" id="mktStatus">—</div>
+  </div>
+</div>
+
+<!-- ═══ INDICES BAR ═══ -->
+<div class="indices-bar">
+  <div class="idx-item">
+    <span class="idx-name">Nifty 50</span>
+    <span class="idx-val" id="nifty50val">22,386.25</span>
+    <span class="idx-chg up" id="nifty50chg">▲ +187.50 (+0.84%)</span>
+  </div>
+  <div class="idx-item">
+    <span class="idx-name">Sensex</span>
+    <span class="idx-val">73,650.18</span>
+    <span class="idx-chg up">▲ +664.3 (+0.91%)</span>
+  </div>
+  <div class="idx-item">
+    <span class="idx-name">Bank Nifty</span>
+    <span class="idx-val">48,120.05</span>
+    <span class="idx-chg dn">▼ −111.4 (−0.23%)</span>
+  </div>
+  <div class="idx-item">
+    <span class="idx-name">Nifty IT</span>
+    <span class="idx-val">35,842.60</span>
+    <span class="idx-chg up">▲ +748.1 (+2.13%)</span>
+  </div>
+  <div class="idx-item">
+    <span class="idx-name">Nifty Auto</span>
+    <span class="idx-val">21,456.80</span>
+    <span class="idx-chg up">▲ +382.4 (+1.81%)</span>
+  </div>
+  <div class="idx-item">
+    <span class="idx-name">India VIX</span>
+    <span class="idx-val">13.42</span>
+    <span class="idx-chg dn">▼ −0.88 (−6.2%)</span>
+  </div>
+  <div class="idx-item">
+    <span class="idx-name">USD/INR</span>
+    <span class="idx-val">83.42</span>
+    <span class="idx-chg dn">▼ −0.12</span>
+  </div>
+  <!-- Ticker Tape -->
+  <div class="ticker-scroll">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</div>
+
+<!-- ═══ WORKSPACE ═══ -->
+<div class="workspace">
+
+  <!-- ──── LEFT: WATCHLIST ──── -->
+  <div class="panel-left">
+    <div class="panel-hdr">
+      Watchlist
+      <span class="panel-hdr-count" id="wlCount">— stocks</span>
+    </div>
+    <div class="search-wrap">
+      <div class="search-input-row">
+        <span class="s-icon">⌕</span>
+        <input id="wlSearch" type="text" placeholder="Search NSE/BSE symbol..." oninput="filterWL(this.value)">
+      </div>
+    </div>
+    <div class="wl-scroll" id="wlScroll"></div>
+  </div>
+
+  <!-- ──── CENTER ──── -->
+  <div class="panel-center">
+
+    <!-- Stock Header -->
+    <div class="stk-hdr fade-in" id="stkHdr">
+      <div class="stk-hdr-top">
+        <div>
+          <div class="stk-fullname" id="sFullName">Reliance Industries Limited</div>
+          <div class="stk-id">
+            <div class="stk-symbol" id="sSym">RELIANCE</div>
+            <div class="stk-exch" id="sExch">NSE</div>
+            <div class="stk-sector" id="sSect">Energy</div>
+          </div>
+          <div class="stk-isin" id="sISIN">ISIN: INE002A01018</div>
+        </div>
+        <div class="stk-price-block">
+          <div class="stk-ltp" id="sLTP">₹2,847.50</div>
+          <div class="stk-chg-row">
+            <div class="stk-chg up" id="sChg">▲ +34.20 (+1.22%)</div>
+          </div>
+          <div class="stk-pts" id="sTime">15:28:42 IST · NSE</div>
+        </div>
+      </div>
+      <div class="stk-meta-row" id="sMetaRow">
+        <div class="stk-meta-pill">Open <span id="mOpen">2,813.30</span></div>
+        <div class="stk-meta-pill">High <span id="mHigh" style="color:var(--green)">2,862.90</span></div>
+        <div class="stk-meta-pill">Low <span id="mLow" style="color:var(--red)">2,808.10</span></div>
+        <div class="stk-meta-pill">Prev Close <span id="mPrev">2,813.30</span></div>
+        <div class="stk-meta-pill">52W H <span id="m52H" style="color:var(--yellow)">3,024.90</span></div>
+        <div class="stk-meta-pill">52W L <span id="m52L">2,185.40</span></div>
+        <div class="stk-meta-pill">Vol <span id="mVol">8.42M</span></div>
+        <div class="stk-meta-pill">Mkt Cap <span id="mCap" style="color:var(--yellow)">₹19.24T</span></div>
+      </div>
+    </div>
+
+    <!-- Chart Controls -->
+    <div class="chart-ctrl">
+      <button class="tf-btn" onclick="setTF(this,'1D')">1D</button>
+      <button class="tf-btn act" onclick="setTF(this,'1W')">1W</button>
+      <button class="tf-btn" onclick="setTF(this,'1M')">1M</button>
+      <button class="tf-btn" onclick="setTF(this,'3M')">3M</button>
+      <button class="tf-btn" onclick="setTF(this,'6M')">6M</button>
+      <button class="tf-btn" onclick="setTF(this,'1Y')">1Y</button>
+      <button class="tf-btn" onclick="setTF(this,'5Y')">5Y</button>
+      <div class="chart-ctrl-sep"></div>
+      <button class="ind-btn act" onclick="this.classList.toggle('act')">MA</button>
+      <button class="ind-btn" onclick="this.classList.toggle('act')">EMA</button>
+      <button class="ind-btn" onclick="this.classList.toggle('act')">BB</button>
+      <button class="ind-btn" onclick="this.classList.toggle('act')">VWAP</button>
+      <div class="chart-spacer"></div>
+      <div class="chart-type-grp">
+        <button class="ct-btn act" onclick="setCT(this,'line')">Line</button>
+        <button class="ct-btn" onclick="setCT(this,'bar')">OHLC</button>
+        <button class="ct-btn" onclick="setCT(this,'area')">Area</button>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-area">
+      <div class="chart-box">
+        <div class="chart-box-label">Price · OHLC · MA20 · MA50</div>
+        <canvas id="priceChart" height="175"></canvas>
+      </div>
+      <div class="chart-box vol-box">
+        <canvas id="volChart" height="52"></canvas>
+      </div>
+    </div>
+
+    <!-- Stats Strip -->
+    <div class="stats-strip" id="statsStrip"></div>
+
+    <!-- Bottom Tabs -->
+    <div class="bottom-tabs">
+      <div class="tab-nav">
+        <button class="bnav-btn act" onclick="switchTab(this,'fundamentals')">Fundamentals</button>
+        <button class="bnav-btn" onclick="switchTab(this,'shareholding')">Shareholding</button>
+        <button class="bnav-btn" onclick="switchTab(this,'news')">News &amp; Events</button>
+      </div>
+      <div class="tab-content" id="tabContent"></div>
+    </div>
+
+  </div>
+
+  <!-- ──── RIGHT PANEL ──── -->
+  <div class="panel-right">
+
+    <!-- Order Book -->
+    <div class="rp-section">
+      <div class="rp-hdr">Order Book (L5) <span class="rp-hdr-sub" id="obUpdTime">—</span></div>
+      <div class="ob-wrap" id="obWrap"></div>
+    </div>
+
+    <!-- Delivery & Circuit -->
+    <div class="rp-section">
+      <div class="rp-hdr">Delivery &amp; Circuit</div>
+      <div id="delivWrap"></div>
+      <div class="circuit-row" id="circuitRow"></div>
+    </div>
+
+    <!-- Technical Summary -->
+    <div class="rp-section">
+      <div class="rp-hdr">Technical Summary</div>
+      <div class="tech-meter" id="techMeter"></div>
+    </div>
+
+    <!-- Sector Heatmap -->
+    <div class="rp-section" style="border-bottom:none">
+      <div class="rp-hdr">Sector Heatmap (NSE)</div>
+      <div class="heatmap"><div class="hm-grid" id="hmGrid"></div></div>
+    </div>
+
+    <!-- Indicators scroll -->
+    <div class="ind-table" id="indTable"></div>
+
+  </div>
+</div>
+
+<!-- External JavaScript (loaded last so DOM is ready) -->
+<script src="script.js"></script>
+
+</body>
+</html>
