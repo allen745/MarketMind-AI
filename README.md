@@ -20,5 +20,4 @@ https://allen745.github.io/MarketMind-AI/
 ## 📌 Purpose
 This project aims to simplify stock market analysis for beginners and provide useful insights for traders.
 
-## 📷 Preview
-(Add screenshots here later)
+
