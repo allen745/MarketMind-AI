@@ -21,3 +21,4 @@ https://allen745.github.io/MarketMind-AI/
 This project aims to simplify stock market analysis for beginners and provide useful insights for traders.
 
 
+Made By  ALLEN STIVANSON CHRISTIAN || https://www.linkedin.com/in/allen-christian-708545409/  || Patent Holder
